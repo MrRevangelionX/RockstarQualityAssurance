@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= title %> - Rockstar QC
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('partials/navbar') %>
+
+        <main class="container my-4">
+            <%- include('partials/messages') %>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h1 class="h2"><i class="bi bi-eye"></i> Detalle de Evaluación</h1>
+                            <div class="btn-group">
+                                <a href="/" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Volver
+                                </a>
+                                <a href="/edit/<%= qc.id %>" class="btn btn-warning">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a href="/api/quality-controls/<%= qc.id %>/excel" class="btn btn-success">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </a>
+                                <a href="/api/quality-controls/<%= qc.id %>/pdf" class="btn btn-danger">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Resultado Final Destacado -->
+                        <div class="card mb-4 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h4 class="mb-0"><i class="bi bi-trophy"></i> Resultado Final / Final Result</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-4">
+                                        <h6 class="text-muted">Score Total / Total Score</h6>
+                                        <h1
+                                            class="display-3 fw-bold text-<%= qc.score_total >= 95 ? 'success' : qc.score_total >= 80 ? 'primary' : qc.score_total >= 60 ? 'warning' : 'danger' %>">
+                                            <%= qc.score_total %>%
+                                        </h1>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h6 class="text-muted">Nivel de Calidad / Quality Level</h6>
+                                        <h3 class="mt-4">
+                                            <%= qc.nivel_calidad %>
+                                        </h3>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h6 class="text-muted">Cumplimiento Técnico / Technical Compliance</h6>
+                                        <h3 class="mt-4">
+                                            <% if (qc.cumplimiento_tecnico) { %>
+                                                <span class="badge bg-success fs-4"><i class="bi bi-check-circle"></i>
+                                                    Sí / Yes</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-danger fs-4"><i class="bi bi-x-circle"></i>
+                                                        No</span>
+                                                    <% } %>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información General -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información General</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <p><strong>Fecha:</strong>
+                                            <%= new Date(qc.fecha).toLocaleDateString('es-ES') %>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p><strong>Evaluador:</strong>
+                                            <%= qc.evaluador %>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p><strong>Código Propiedad:</strong>
+                                            <%= qc.codigo_propiedad %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scores por Sección -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="text-muted">Ubicación</h6>
+                                        <h2 class="text-info">
+                                            <%= qc.score_ubicacion %>%
+                                        </h2>
+                                        <small class="text-muted">15% del total</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="text-muted">Propiedad</h6>
+                                        <h2 class="text-info">
+                                            <%= qc.score_propiedad %>%
+                                        </h2>
+                                        <small class="text-muted">40% del total</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="text-muted">Comercial</h6>
+                                        <h2 class="text-info">
+                                            <%= qc.score_comercial %>%
+                                        </h2>
+                                        <small class="text-muted">25% del total</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="text-muted">Seguridad</h6>
+                                        <h2 class="text-info">
+                                            <%= qc.score_seguridad %>%
+                                        </h2>
+                                        <small class="text-muted">20% del total</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 1. Ubicación -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">1. Datos de Ubicación / Location Data</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <%= qc.direccion ? '✅' : '❌' %> Dirección Completa / Full Address
+                                    </li>
+                                    <li>
+                                        <%= qc.ciudad ? '✅' : '❌' %> Ciudad / City
+                                    </li>
+                                    <li>
+                                        <%= qc.estado ? '✅' : '❌' %> Estado / State
+                                    </li>
+                                    <li>
+                                        <%= qc.codigo_postal ? '✅' : '❌' %> Código Postal / ZIP Code
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 2. Propiedad -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">2. Información de la Propiedad / Property Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <%= qc.precio ? '✅' : '❌' %> Precio de Venta o Renta / Sale or Rent Price
+                                    </li>
+                                    <li>
+                                        <%= qc.habitaciones ? '✅' : '❌' %> Habitaciones / Bedrooms
+                                    </li>
+                                    <li>
+                                        <%= qc.banos ? '✅' : '❌' %> Baños / Bathrooms
+                                    </li>
+                                    <li>
+                                        <%= qc.area ? '✅' : '❌' %> Área Total / Total Area
+                                    </li>
+                                    <li>
+                                        <%= qc.tipo_propiedad ? '✅' : '❌' %> Tipo de Propiedad / Property Type
+                                    </li>
+                                    <li>
+                                        <%= qc.comentarios_propiedad ? '✅' : '❌' %> Comentarios / Comments
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 3. Comercial -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">3. Información Comercial / Commercial Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <%= qc.precio_renta ? '✅' : '❌' %> Precio de Renta Mensual o Venta / Monthly or
+                                            Sale Price
+                                    </li>
+                                    <li>
+                                        <%= qc.bonos ? '✅' : '❌' %> Bonos Aplicables / Applicable Bonuses
+                                    </li>
+                                    <li>
+                                        <%= qc.comisiones ? '✅' : '❌' %> Comisiones para Agentes / Agent Commissions
+                                    </li>
+                                    <li>
+                                        <%= qc.terminos ? '✅' : '❌' %> Términos de Arrendamiento o Venta / Lease or Sale
+                                            Terms
+                                    </li>
+                                    <li>
+                                        <%= qc.disponibilidad ? '✅' : '❌' %> Disponibilidad Actualizada / Updated
+                                            Availability
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 4. Seguridad -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">4. Seguridad y Acceso / Security & Access</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <%= qc.lockbox ? '✅' : '❌' %> Código de Lockbox / Lockbox Code
+                                    </li>
+                                    <li>
+                                        <%= qc.instrucciones ? '✅' : '❌' %> Instrucciones de Visita / Showing
+                                            Instructions
+                                    </li>
+                                    <li>
+                                        <%= qc.contacto_agente ? '✅' : '❌' %> Contacto del Agente / Agent Contact
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 5. Evaluación Técnica -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">5. Evaluación Técnica / Technical Evaluation</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Criterio / Criteria</th>
+                                                <th class="text-center">RS1</th>
+                                                <th class="text-center">RS2</th>
+                                                <th class="text-center">RS3</th>
+                                                <th class="text-center">RS4</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Todas las Fórmulas / All Formulas</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_formulas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_formulas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_formulas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_formulas ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Filtros / Filters</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_filtros ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_filtros ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_filtros ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_filtros ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Link Activo / Active Link</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_link ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_link ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_link ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_link ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Formato / Format</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_formato ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_formato ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_formato ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_formato ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Valores / Values</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_valores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_valores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_valores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_valores ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Celdas Protegidas / Protected Cells</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_celdas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_celdas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_celdas ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_celdas ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Sin Errores / No Errors</td>
+                                                <td class="text-center">
+                                                    <%= qc.rs1_errores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs2_errores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs3_errores ? '✅' : '❌' %>
+                                                </td>
+                                                <td class="text-center">
+                                                    <%= qc.rs4_errores ? '✅' : '❌' %>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <% if (qc.observaciones) { %>
+                            <div class="card mb-4">
+                                <div class="card-header bg-secondary text-white">
+                                    <h5 class="mb-0">Observaciones Generales / General Comments</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-0">
+                                        <%= qc.observaciones %>
+                                    </p>
+                                </div>
+                            </div>
+                            <% } %>
+
+                    </div>
+                </div>
+        </main>
+
+        <%- include('partials/footer') %>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="/js/main.js"></script>
+</body>
+
+</html>

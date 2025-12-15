@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= title %> - Rockstar QC
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('partials/navbar') %>
+
+        <main class="container my-4">
+            <%- include('partials/messages') %>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2"><i class="bi bi-clipboard-check"></i> Evaluaciones de Calidad</h1>
+                    <a href="/create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Nueva Evaluación
+                    </a>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Evaluador</label>
+                                <input type="text" name="evaluador" class="form-control"
+                                    value="<%= filters.evaluador || '' %>" placeholder="Buscar por evaluador">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fecha Desde</label>
+                                <input type="date" name="fecha_desde" class="form-control"
+                                    value="<%= filters.fecha_desde || '' %>">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fecha Hasta</label>
+                                <input type="date" name="fecha_hasta" class="form-control"
+                                    value="<%= filters.fecha_hasta || '' %>">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-search"></i> Filtrar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tabla de evaluaciones -->
+                <div class="card">
+                    <div class="card-body">
+                        <% if (qcs.length===0) { %>
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox display-1 text-muted"></i>
+                                <p class="text-muted mt-3">No hay evaluaciones registradas</p>
+                                <a href="/create" class="btn btn-primary">Crear primera evaluación</a>
+                            </div>
+                            <% } else { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Código Propiedad</th>
+                                                <th>Evaluador</th>
+                                                <th class="text-center">Score Total</th>
+                                                <th class="text-center">Nivel</th>
+                                                <th class="text-end">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% qcs.forEach(qc=> { %>
+                                                <tr>
+                                                    <td>
+                                                        <%= new Date(qc.fecha).toLocaleDateString('es-ES') %>
+                                                    </td>
+                                                    <td><strong>
+                                                            <%= qc.codigo_propiedad %>
+                                                        </strong></td>
+                                                    <td>
+                                                        <%= qc.evaluador %>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span
+                                                            class="badge <%= qc.score_total >= 95 ? 'bg-success' : qc.score_total >= 80 ? 'bg-primary' : qc.score_total >= 60 ? 'bg-warning' : 'bg-danger' %> fs-6">
+                                                            <%= qc.score_total %>%
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <small class="text-muted">
+                                                            <%= qc.nivel_calidad %>
+                                                        </small>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <div class="btn-group btn-group-sm">
+                                                            <a href="/view/<%= qc.id %>" class="btn btn-info"
+                                                                title="Ver">
+                                                                <i class="bi bi-eye"></i>
+                                                            </a>
+                                                            <a href="/edit/<%= qc.id %>" class="btn btn-warning"
+                                                                title="Editar">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </a>
+                                                            <a href="/api/quality-controls/<%= qc.id %>/excel"
+                                                                class="btn btn-success" title="Excel">
+                                                                <i class="bi bi-file-earmark-excel"></i>
+                                                            </a>
+                                                            <a href="/api/quality-controls/<%= qc.id %>/pdf"
+                                                                class="btn btn-danger" title="PDF">
+                                                                <i class="bi bi-file-earmark-pdf"></i>
+                                                            </a>
+                                                            <button class="btn btn-danger"
+                                                                onclick="deleteQC(<%= qc.id %>)" title="Eliminar">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% } %>
+                    </div>
+                </div>
+        </main>
+
+        <%- include('partials/footer') %>
+
+            <!-- Modal de confirmación -->
+            <div class="modal fade" id="deleteModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">Confirmar Eliminación</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            ¿Está seguro que desea eliminar esta evaluación? Esta acción no se puede deshacer.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <form id="deleteForm" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="/js/main.js"></script>
+</body>
+
+</html>
